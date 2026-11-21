@@ -1,0 +1,17 @@
+menu "NodeDeck example"
+    config NODEDECK_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+    config NODEDECK_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+    config NODEDECK_SECRET
+        string "Gateway development secret (must be set)"
+        default ""
+    config NODEDECK_GATEWAY_ID
+        string "Stable gateway ID (unique per device)"
+        default "esp32-executor"
+    config NODEDECK_SNTP_SERVER
+        string "SNTP server (may be on the local network)"
+        default "pool.ntp.org"
+endmenu

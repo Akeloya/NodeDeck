@@ -25,6 +25,9 @@ authentication, capabilities, UI schemas, and command execution examples.
 For .NET command registration and runtime availability, see the
 [.NET gateway guide](src/sdk/dotnet/README.md).
 
+For the shared native Linux/ESP32 implementation, build-time role profiles, and
+ESP-IDF executor example, see the [C++ SDK guide](src/sdk/cpp/README.md).
+
 ## Client localization
 
 The MAUI client uses English as its neutral language and includes Russian translations.

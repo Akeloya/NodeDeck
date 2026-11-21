@@ -1,6 +1,6 @@
 # NodeDeck Gateway Protocol 0.1
 
-Status: **draft contract**, not yet implemented in the SDK. This document defines communication between a universal client and a gateway, independently of the implementation language and transport. “Must” indicates a mandatory compatibility requirement. Field names and enumeration values are case-sensitive.
+Status: **draft contract**, with .NET and portable C++ implementations. See each SDK's guide for implemented features and transport limitations. This document defines communication between a universal client and a gateway, independently of the implementation language and transport. “Must” indicates a mandatory compatibility requirement. Field names and enumeration values are case-sensitive.
 
 ## Documents
 

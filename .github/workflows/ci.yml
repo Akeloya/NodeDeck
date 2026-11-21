@@ -6,6 +6,54 @@ permissions:
   contents: read
 
 jobs:
+  cpp:
+    name: Portable C++ SDK (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and test full profile
+        run: |
+          cmake -S src/sdk/cpp -B src/sdk/cpp/build/full -DNODEDECK_PROFILE=full -DCMAKE_BUILD_TYPE=Release
+          cmake --build src/sdk/cpp/build/full -j2
+          ctest --test-dir src/sdk/cpp/build/full --output-on-failure
+      - name: Build and test executor-only profile
+        run: |
+          cmake -S src/sdk/cpp -B src/sdk/cpp/build/executor -DNODEDECK_PROFILE=executor -DCMAKE_BUILD_TYPE=Release
+          cmake --build src/sdk/cpp/build/executor -j2
+          ctest --test-dir src/sdk/cpp/build/executor --output-on-failure
+          if cmake --build src/sdk/cpp/build/executor --target nodedeck_node; then exit 1; fi
+      - name: Verify .NET client interoperability
+        shell: bash
+        run: |
+          dotnet build src/sdk/cpp/tests/dotnet-interop
+          export NODEDECK_SECRET=interop-secret NODEDECK_PEER_SECRET=interop-secret
+          src/sdk/cpp/build/full/nodedeck_gateway 127.0.0.1 15050 & executor=$!
+          src/sdk/cpp/build/full/nodedeck_gateway 127.0.0.1 15051 cpp-executor 127.0.0.1 15050 & node=$!
+          dotnet src/sdk/cpp/tests/dotnet-interop/bin/Debug/net10.0/Interop.dll --serve 15052 & dotnet_executor=$!
+          src/sdk/cpp/build/full/nodedeck_gateway 127.0.0.1 15053 dotnet-executor 127.0.0.1 15052 & mixed_node=$!
+          trap 'kill "$executor" "$node" "$dotnet_executor" "$mixed_node"' EXIT
+          dotnet run --no-build --project src/sdk/cpp/tests/dotnet-interop -- 15050
+          dotnet run --no-build --project src/sdk/cpp/tests/dotnet-interop -- 15051 --node
+          dotnet run --no-build --project src/sdk/cpp/tests/dotnet-interop -- 15053 --node
+
+  esp32:
+    name: ESP32 executor cross-build
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.4.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ESP-IDF executor
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd src/examples/esp32-executor
+          idf.py set-target esp32
+          idf.py build
+          python ../../sdk/cpp/tests/check_executor_symbols.py xtensa-esp32-elf-nm build/nodedeck_executor.elf
+
   sdk:
     name: Windows SDK and tests
     runs-on: windows-latest
